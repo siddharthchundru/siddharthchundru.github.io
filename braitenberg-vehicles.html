@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Braitenberg’s Vehicles, Tested — Siddharth Chundru</title>
-  <meta name="description" content="Simulations of Vehicles 1–7 from Braitenberg’s Vehicles: Experiments in Synthetic Psychology, with Vehicles 4a–7 tested against controls.">
+  <title>Braitenberg’s Vehicles — Siddharth Chundru</title>
+  <meta name="description" content="Simple machines that remember, evolve and learn: Vehicles 1–7 from Braitenberg’s Vehicles, built in Python and tested against controls.">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="project-pages.css">
 </head>
@@ -21,31 +21,73 @@
   <main class="detail-page">
     <section class="page-intro">
       <p class="detail-meta">Independent study · Complete · <a href="https://github.com/siddharthchundru/Braitenberg-Vehicles">Code</a></p>
-      <h1>Braitenberg’s Vehicles, Tested</h1>
-      <p>Simulations of Vehicles 1–7, with Vehicles 4a–7 tested against controls.</p>
+      <h1>Braitenberg’s Vehicles</h1>
+      <p>Simple machines that remember, evolve and learn, built in Python and tested against controls.</p>
     </section>
     <article class="longform">
-      <h2>What this is</h2>
-      <p>Valentino Braitenberg’s <em>Vehicles: Experiments in Synthetic Psychology</em> (MIT Press, 1984) builds a sequence of imaginary machines from sensors, motors and wires, and argues that behaviour an observer would call fear, love or foresight can come from very simple mechanisms. This project implements the first seven vehicles in Python and pygame: direct sensor–motor wiring (Vehicles 1–3), non-monotonic connections (4a and 4b), threshold logic with memory (5), selection without a designer (6), and associative learning (7).</p>
-      <h2>Approach</h2>
-      <p>The book describes behaviour qualitatively. For Vehicles 4a–7, each behaviour is compared with a version of the same vehicle that should not show it: the opposite wiring (4a), the memory loop removed (5), inheritance replaced by random vehicles (6), and learning frozen (7). The numbers below summarise repeated runs with different random seeds.</p>
-      <h2>Findings</h2>
-      <p>Vehicle 4a circles a source, but not where its response peaks. With a smooth response that rises and then falls, crossed wiring makes the vehicle orbit a single source in all 30 runs, at 15 or more revolutions a minute; with uncrossed wiring it makes almost none (a median of 0.2) and stays far from the source. The orbit settles about 143 px out, beyond the 120 px ring where the response peaks: at the peak the response curve is flat, both wheels get the same drive, and the vehicle cannot turn.</p>
-      <p>Vehicle 5 holds a memory in a loop of activity. A small network of threshold units latches when the vehicle touches a light and switches its wiring from charging lights to fleeing them until a reset pad clears it. Approaching a light, the vehicle makes contact 87% of the time with the memory off and 3% with it on. Removing the memory unit’s self-excitation leaves memory on 0.6% of the time instead of 57%.</p>
-      <p>Vehicle 6 evolves something close to Vehicle 3. Thirty vehicles drive on a lit table; any that fall off are replaced by imperfect copies of survivors, and nothing in the code scores them. Falls dropped from 237 to 19 per minute, against 398 to 303 when replacements were random. What evolved was mostly uncrossed inhibition, Braitenberg’s Vehicle 3a, the lover, with some crossed excitation added; a minimum wheel speed keeps it from coming to rest as 3a would. The genome is mirror-symmetric because, with independent left and right weights, a vehicle could survive by spinning in place and ignoring the light.</p>
+      <p>In <em>Vehicles: Experiments in Synthetic Psychology</em> (1984), the neuroscientist Valentino Braitenberg describes a series of imaginary machines. Each is little more than sensors, motors and the wires between them, yet watching them you would say one is afraid, another aggressive, another in love. His point is that behaviour which looks like psychology can come from very simple mechanisms, and that building such a mechanism is far easier than working one out from behaviour alone.</p>
+      <p>I built the first seven vehicles, with Claude Code as a coding collaborator. The early ones show how much a single wire can do; the later ones add memory, evolution and learning. For each of the later vehicles I compared it with a version of itself that should not show the behaviour, so that the claims about them rest on a measured difference rather than on how the animation looks.</p>
+
+      <h2>Vehicles 1–4: behaviour from wiring</h2>
+      <p>A vehicle has two light sensors at the front and a motor on each wheel. Wire each sensor to the wheel on its own side so that light speeds the wheel up, and the vehicle turns away from light and flees. Cross the wires and it turns towards the light and rams it. Make the same-side connections slow the wheels down instead, and it approaches a light and comes to rest facing it; cross those, and it slows near lights but turns away to look for others. Four wiring choices give fear, aggression, love and exploration.</p>
       <figure class="project-figure">
-        <img src="figures/figure_braitenberg_selection.svg" alt="Line chart of falls per minute over ten simulated minutes. With selection, falls drop from 237 to 19 per minute; in the control with random replacements, from 398 to 303.">
-        <figcaption>Figure 1. By minute 3, every vehicle in every selection run had wiring that turns it toward the light; in the control, the share stayed at about 70%.</figcaption>
+        <video autoplay loop muted playsinline poster="media/vehicle-4a-poster.jpg" aria-label="Vehicle 4a tracing figure-eights around two light sources.">
+          <source src="media/vehicle-4a.mp4" type="video/mp4">
+        </video>
+        <figcaption>Vehicle 4a with crossed wiring. Its wheels respond most strongly to a middling amount of light, so it neither crashes into a source nor leaves it, and traces figure-eights between the two. The faint rings mark where the response peaks.</figcaption>
       </figure>
-      <p>Vehicle 7’s associations depend on how learning is counted. Wires between stimuli strengthen when they occur together, and a learned wire lets a neutral stimulus trigger another stimulus’s response. Updated every frame, the rule is dominated by how long the vehicle stays near things: the association between blue and food saturated within the first minute of every run, and blue placed at random became associated with food in 7 of 8 runs, because wherever blue overlaps food the vehicle lingers and every frame counts. Updated once per encounter, the weights rise more slowly and stay bounded, though the food pairing still reaches its ceiling in most runs, and randomly placed blue still picks up a weaker association with food.</p>
-      <p>Paired with food, blue alone comes to slow the vehicle in patches that contain nothing else, from 2.6 to 0.4 px per frame in the five runs that revisited such a patch. Pairings with the coward and explorer responses shift speed in the expected directions but less (2.6 to 2.9 and 2.6 to 1.7, in four revisiting runs each), and the difference in steering between crossed and uncrossed meanings was not established.</p>
-      <h2>Build process</h2>
-      <p>Vehicles 1–4 are my earlier code. Vehicle 4a was designed and built by Claude. Vehicles 5 and 6 were built by Claude from designs it proposed and I approved. Vehicle 7’s architecture is mine, with Claude filling in the details and revising the learning rule after testing. Claude also wrote the measurement scripts and tidied the code. The numbers come from headless runs of the repository’s simulation code, using measurement scripts that are not yet published; the per-frame Vehicle 7 result used an earlier version of the learning rule.</p>
-      <p class="detail-note">Status: Vehicles 1–7 complete. Vehicles 8–14, the book’s more speculative later vehicles, are not implemented.</p>
+      <p>In Vehicle 4a the response rises with light and then falls again. With crossed wiring and a single source, the vehicle orbited it in all 30 runs; with uncrossed wiring it hardly circled at all. The orbit settles about 143 px out, beyond the 120 px ring where the response is strongest: exactly at the peak, both wheels get the same push and the vehicle cannot turn, so it circles a little further out, where the response still changes.</p>
+
+      <h2>Vehicle 5: memory without storage</h2>
+      <p>Braitenberg’s fifth vehicle adds threshold units: simple elements that fire when their inputs add up past a threshold. Networks of them can compute logic, and, if a unit feeds its own output back to itself, hold a memory. Nothing is stored anywhere; the memory is activity that keeps itself going.</p>
+      <p>My Vehicle 5 has four units. One fires when the vehicle touches a light. One fires on a blue reset pad. The third, the memory, switches on when the first fires and then keeps itself on through its own loop, until the reset pad switches it off. The fourth is simply the opposite of the memory. Together they decide how the light sensors are wired to the wheels: with the memory off the wiring is crossed and the vehicle charges lights; with it on the wiring is uncrossed and it flees them.</p>
+      <figure class="project-figure">
+        <video autoplay loop muted playsinline poster="media/vehicle-5-poster.jpg" aria-label="Vehicle 5 charging a light, turning blue after contact and fleeing other lights until it crosses a blue pad.">
+          <source src="media/vehicle-5.mp4" type="video/mp4">
+        </video>
+        <figcaption>Vehicle 5. Orange: memory off, charging lights. After touching one it turns blue and avoids lights until it crosses a blue pad. The four circles at top right light up when their unit fires.</figcaption>
+      </figure>
+      <p>The same light, seen by the same sensors, now produces opposite behaviour depending on what happened earlier. When the vehicle came within 150 px of a light, it went on to touch it in 87% of approaches with the memory off and in 3% with the memory on. Removing the memory unit’s self-connection shows where the memory lives: without it, the memory is on only while the vehicle is touching a light (0.6% of the time, against 57%), and the vehicle behaves like a simple light-chaser.</p>
+
+      <h2>Vehicle 6: evolution without a designer</h2>
+      <p>Braitenberg imagines vehicles on a table. Those that fall off are lost; now and then someone copies a vehicle still on the table, and the copies come out slightly wrong. Nobody designs anything, and no one decides what a good vehicle is, yet over time the table fills with vehicles that are good at staying on it.</p>
+      <p>Thirty vehicles drive on a table lit by a lamp above its centre. Each carries two numbers that set its wiring: the strength of the connection from each light sensor to the wheel on its own side, and to the opposite wheel. A positive number speeds the wheel up and a negative one slows it down. Whenever a vehicle falls off, a random survivor is copied with a small error added to both numbers. There is no fitness score anywhere in the code; falling off is the only selection.</p>
+      <figure class="project-figure">
+        <video autoplay loop muted playsinline poster="media/vehicle-6-poster.jpg" aria-label="Vehicle 6 population changing colour from mostly blue to all orange as selection proceeds, with the genome scatter moving above the diagonal.">
+          <source src="media/vehicle-6.mp4" type="video/mp4">
+        </video>
+        <figcaption>Vehicle 6, four simulated minutes on fast-forward. Orange vehicles are wired to turn towards the light, blue ones away. The square plot at right places each vehicle by its two numbers; the diagonal separates the two kinds.</figcaption>
+      </figure>
+      <p>A vehicle turns towards the light whenever its crossed number is larger than its same-side number, and turning towards a lamp at the centre keeps it away from the edges. Selection found this on its own: in all ten runs, every vehicle was wired to turn towards the light within three simulated minutes, and falls dropped from 237 in the first minute to 19 in the tenth. In a control where fallen vehicles were replaced by brand-new random ones, so that nothing was inherited, falls only went from 398 to 303.</p>
+      <p>What evolved was mostly connections that slow the wheel on the same side, with weaker crossed connections that speed it up: close to Braitenberg’s Vehicle 3a, the lover. Two design choices mattered. Each vehicle is mirror-symmetric, because with separate numbers for the left and right sides a vehicle could survive by spinning in a tight circle and ignoring the light. And every wheel has a minimum speed, because otherwise standing still would be the easiest way never to fall off.</p>
+
+      <h2>Vehicle 7: learning by association</h2>
+      <p>The seventh vehicle can learn. Braitenberg adds a new kind of wire that conducts better each time the two things it connects are active together. If a meaningless stimulus keeps turning up together with a meaningful one, the wire between them strengthens until the meaningless one triggers the same response on its own: in effect, classical conditioning.</p>
+      <p>This vehicle senses four stimuli. Three have built-in responses: food (organic matter), which it approaches and lingers at; light, which it flees; and heat, which it slows near and turns away from. The fourth, blue, means nothing at first. In the world shown here every food source sits inside a blue halo, and two further blue patches contain nothing at all, to test whether blue alone has come to mean anything. Each time the vehicle meets blue, it switches blue into the food response with a probability equal to the strength of the learned wire.</p>
+      <figure class="project-figure">
+        <video autoplay loop muted playsinline poster="media/vehicle-7-poster.jpg" aria-label="Vehicle 7 learning to associate blue with food, then lingering in an empty blue patch.">
+          <source src="media/vehicle-7.mp4" type="video/mp4">
+        </video>
+        <figcaption>Vehicle 7. Food sources show teal inside their blue halos; the two plain blue patches are empty. The line graph at right tracks the wire from blue to food. Once it has grown, a green ring around the vehicle means blue is triggering the food response, and the vehicle lingers in an empty patch as it would at food.</figcaption>
+      </figure>
+      <p>After learning, the vehicle crosses the empty patches at 0.5 px per frame, against 2.65, its normal cruising speed, when learning is switched off. Linked to light instead, blue speeds it up slightly (2.84); linked to heat, it slows it (2.34). Each difference held across 16 runs per condition, so blue takes on whether its partner speeds the wheels up or slows them down. Whether it also takes on the direction of turning was not established.</p>
+      <p>The most useful result came from getting the learning rule wrong first. In an earlier version the wire strengthened a little on every frame that two stimuli overlapped, so the vehicle learned most about whatever it spent time near. It lingers at food and hurries away from light. The link between blue and food reached its maximum within the first minute of every run, and even blue placed at random became linked to food in 7 of 8 runs, simply because some of it happened to overlap food. Counting each visit once instead made learning slower and cut that chance link from about 0.9 to about 0.4. What an agent learns depends on where its own behaviour takes it, and the same problem arises for any agent that collects its own training data.</p>
+
+      <p class="detail-note">Vehicles 1–7 are complete; the book’s later, more speculative vehicles are not implemented. The <a href="https://github.com/siddharthchundru/Braitenberg-Vehicles">repository</a> has the code, an animation of every vehicle, and more detailed results.</p>
       <p><a href="research.html">← Back to research</a></p>
     </article>
   </main>
 
   <footer><span>© 2026 Siddharth Chundru</span></footer>
+  <script>
+    document.querySelectorAll('.project-figure video').forEach(function (v) {
+      v.addEventListener('click', function () { if (v.paused) { v.play(); } else { v.pause(); } });
+    });
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('video[autoplay]').forEach(function (v) {
+        v.removeAttribute('autoplay'); v.pause(); v.controls = true;
+      });
+    }
+  </script>
 </body>
 </html>
