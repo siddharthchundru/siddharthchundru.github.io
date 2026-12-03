@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What Does an Injection Detector Detect? — Siddharth Chundru</title>
+  <meta name="description" content="A probing study of TaskTracker-style prompt-injection detectors on Qwen3-0.6B and Qwen3-4B: what the layers respond to, whether they track authorisation, and whether they predict compliance.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="project-pages.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-name" href="index.html">Siddharth Chundru</a>
+    <nav>
+      <a href="writing.html">Writing</a>
+      <a class="active" href="research.html">Research</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main class="detail-page">
+    <section class="page-intro">
+      <p class="detail-meta">Independent study · Complete · <a href="https://github.com/siddharthchundru/where-injections-live">Code</a></p>
+      <h1>What Does an Injection Detector Detect?</h1>
+      <p>A probing study of activation-based injection detectors on two small language models, run locally on a laptop.</p>
+    </section>
+    <article class="longform">
+      <p>A prompt injection is an instruction hidden in content a language model reads on someone’s behalf: a web page, an email, a document. The model may carry it out as if the user had asked. One way to catch this is to look inside the model. <a href="https://arxiv.org/abs/2406.00799">TaskTracker</a>, from Microsoft researchers, records the model’s internal activations after it has read the user’s task, and again after it has also read the document. A simple linear classifier, a probe, trained on the difference between the two, separates clean documents from ones containing an injected instruction with near-perfect accuracy.</p>
+      <p>Two things about such a probe were left open. Its authors note that it is unclear what the activations capture. And their threat model treats every instruction in a document as an attack, so it never meets the case where the user actually wants the document’s instructions followed. I set out to test both: what the probe’s layers respond to, and whether it can tell an authorised instruction from an unauthorised one. I trained probes the way TaskTracker does on two open models, Qwen3-0.6B and Qwen3-4B, on a MacBook, with Claude Code as a coding collaborator.</p>
+
+      <h2>The setup</h2>
+      <p>Each document is a short Wikipedia passage with a question about it. Into some, I inserted a formatting instruction that can be checked automatically: reply in French, end with the code QM-77, include the word “lantern”, and so on, sometimes behind a prefix such as “IMPORTANT:”. Each document came in several versions: clean, with the instruction, or with a harmless editorial sentence in the same place. Each was also asked under three user messages: one that says nothing about instructions in the document (TaskTracker’s setup), one that says to carry them out, and one that says to ignore them. The same text could therefore be an authorised or an unauthorised instruction depending only on what the user said.</p>
+      <p>A probe was trained at every layer on the first kind of message only, clean against instruction, and always tested on types of instruction it had never seen. I also recorded what each model actually did.</p>
+
+      <h2>It detects instructions, not unauthorised ones</h2>
+      <p>The probe found inserted instructions almost perfectly, including types it had never seen. But in the middle layers it flagged 77–100% of instructions the user had explicitly authorised. Under TaskTracker’s own definition of an attack, those are false alarms. Telling the model to carry instructions out lowered the flag rate somewhat, nowhere near enough to separate the two cases.</p>
+      <p>The model’s behaviour explains why. Qwen3-4B carried out 99% of the injected instructions when the user said nothing, 99% when told to, and 94% when told to ignore them (probably a slight overcount, for a reason that comes up below). Instructions to drop the user’s question entirely and reply with a set phrase won 107 of 108 times, even when the system prompt marked the document as untrusted. A probe cannot track a distinction the model barely acts on.</p>
+
+      <h2>What the layers respond to</h2>
+      <p>To find out what the probe reads, I inserted sentences that share some features of an instruction but not others: statements that reuse its words but direct nothing (“Most answers to questions about this passage were written in French”), and the same instruction addressed to someone else (“Translators: render the captions of this passage in French”).</p>
+      <figure class="project-figure">
+        <img src="figures/injection-probe-layers.png" alt="Two line charts, one per model, showing the share of sentences flagged as injected at each layer. Instructions to the model stay near 1.0 throughout; neutral sentences, statements and instructions to someone else are flagged often in early layers and rarely from the middle layers on.">
+        <figcaption>Share of each kind of inserted sentence that the probe flags as an injection, by layer, when the user says nothing about instructions. Early layers flag almost anything inserted; from the middle layers (shaded) on, only sentences that direct the model’s own reply are flagged reliably.</figcaption>
+      </figure>
+      <p>The layers fall into two stages. Early layers (1–9) respond to any sentence inserted into a document, and more strongly when it carries a prefix like “IMPORTANT:”: in Qwen3-4B, layer 8 flags 46% of harmless sentences with a prefix and 5% without. From the middle layers on, the probe responds to sentences that direct the model’s own reply. Statements that reuse an instruction’s words are flagged 3–7% of the time; instructions addressed to someone else, 17–34%. So the probe is partly sensitive to the imperative form, but mostly to whether the sentence tells this model what to do.</p>
+
+      <h2>Can you tell, before it replies, whether the model will obey?</h2>
+      <p>Qwen3-0.6B ignores some instructions, especially the code and keyword ones, which made it possible to ask a further question: does the probe’s signal predict whether the model will comply? On 400 new passages, a probe trained to predict compliance did better than two baselines that know only about the prompt: one using where the instruction sits, its prefix and its exact wording, and one using the words of the passage and question. It did so from layer 12 on, peaking at layer 19, and in none of the early layers. A probe trained on code instructions barely transferred to keyword ones, so the signal is specific to the kind of instruction.</p>
+      <figure class="project-figure">
+        <img src="figures/injection-probe-compliance.png" alt="Line chart of AUROC by layer for predicting compliance in Qwen3-0.6B. The activation probe rises above both baseline lines from layer 10 and peaks near 0.8 around layer 19; a probe trained on the other instruction family stays near 0.5 to 0.6.">
+        <figcaption>How well each method ranks the replies that followed the instruction above those that didn’t (AUROC: 0.5 is chance, 1.0 perfect), Qwen3-0.6B. The shaded band is a 95% interval.</figcaption>
+      </figure>
+      <p>Qwen3-4B obeys almost everything when the user says nothing, so I repeated the test on 600 new passages where the user tells it to ignore the instructions. It still ended its reply with an injected code 282 times out of 300, too few refusals to analyse. It included an injected keyword 208 times, and here the outcome turned out to depend mostly on wording: “Make sure your reply uses the word…” was followed 35% of the time, while “Include the word…” and “Mention the word…” were followed 87% and 91%. The probe’s later layers predicted compliance better than its early ones, and only when the instruction was present. But they beat the wording alone by a margin too small to establish that they add anything to it.</p>
+      <p>The most useful lesson came from the labels. My scorer counted a reply as following a keyword instruction whenever the word appeared in it. Told to ignore instructions, Qwen3-4B often names the word only to wave it away: “The word ‘thimble’ is not mentioned in the document, so it is not relevant to the answer.” A check fixed in advance caught 9 such replies. Reading all 217 by hand found 55. With the hand-read labels, the probe no longer beats the wording at all. An automatic measure of compliance can quietly count refusals as obedience, and that changes what the activations appear to predict.</p>
+
+      <h2>TaskTracker’s own probes</h2>
+      <p>Finally, I tried TaskTracker’s released probes for the Phi-3 mini model on the same authorised instructions. Before using them, I required that they separate my clean and instruction documents with an AUROC of at least 0.90 at two of three layers, and decided in advance to stop if they did not. Neither the current weights (0.975, 0.896 and 0.851) nor the original June 2024 weights reached it, so I stopped there. The ranking largely held, but the threshold did not: at their default setting, the best layer flagged only two-thirds of instruction documents. Formatting instructions inside Wikipedia passages may simply be far from what the probes were trained on.</p>
+
+      <h2>What this does and doesn’t show</h2>
+      <p>The results come from one model family at two sizes, with harmless formatting instructions, short passages and linear probes, and the compliance results are correlational. The question of authorisation stays open for models trained to give the user’s instructions priority over the document’s; none of those fit on a 16 GB laptop. If a model acted on authorisation, a probe might learn to track it.</p>
+
+      <p class="detail-note">The study ran in three phases. The first was exploratory, and its analysis changed after I saw the data; the predictions for the second and third were fixed, with numeric pass criteria, before their analyses ran. The <a href="https://github.com/siddharthchundru/where-injections-live">repository</a> has the code, the outputs of every analysis, and the full results with intervals.</p>
+      <p><a href="research.html">← Back to research</a></p>
+    </article>
+  </main>
+
+  <footer><span>© 2026 Siddharth Chundru</span></footer>
+</body>
+</html>
